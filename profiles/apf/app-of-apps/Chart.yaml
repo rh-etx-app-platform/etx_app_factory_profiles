@@ -1,0 +1,6 @@
+apiVersion: v2
+name: apf-app-of-apps
+description: Application Platform Foundation - Apps of Apps pattern
+version: 1.0.0
+appVersion: "1.0"
+type: application

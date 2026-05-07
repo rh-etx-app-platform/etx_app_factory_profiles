@@ -1,0 +1,39 @@
+{{- if .Values.components.quayOperator }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: quay-operator
+  namespace: {{ .Values.namespaces.gitops }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "35"
+  labels:
+    app.kubernetes.io/name: quay-operator
+    app.kubernetes.io/component: registry
+    app.kubernetes.io/part-of: apf-profile
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.global.gitRepoUrl }}
+    targetRevision: {{ .Values.global.gitRevision }}
+    path: components/base/operators/quay-operator
+    helm:
+      parameters:
+        - name: namespace
+          value: {{ .Values.namespaces.quay }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ .Values.namespaces.quay }}
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+{{- end }}

@@ -1,0 +1,47 @@
+{{- if .Values.components.gitopsInstance }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gitops-instance
+  namespace: {{ .Values.namespaces.gitops }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
+  labels:
+    app.kubernetes.io/name: gitops-instance
+    app.kubernetes.io/component: infrastructure
+    app.kubernetes.io/part-of: apf-profile
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.global.gitRepoUrl }}
+    targetRevision: {{ .Values.global.gitRevision }}
+    path: components/base/gitops-instance/etx-gitops
+    helm:
+      parameters:
+        - name: namespace
+          value: {{ .Values.namespaces.gitops }}
+        - name: deployer.domain
+          value: {{ .Values.global.clusterDomain }}
+        - name: sso.issuer
+          value: {{ .Values.oidc.issuer }}
+        - name: sso.clientId
+          value: argocd
+        - name: sso.clientSecret
+          value: {{ .Values.oidc.clientSecrets.argocd | quote }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ .Values.namespaces.gitops }}
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+{{- end }}

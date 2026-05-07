@@ -1,0 +1,41 @@
+{{- if .Values.components.quayInstance }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: quay-instance
+  namespace: {{ .Values.namespaces.gitops }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "40"
+  labels:
+    app.kubernetes.io/name: quay-instance
+    app.kubernetes.io/component: registry
+    app.kubernetes.io/part-of: apf-profile
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.global.gitRepoUrl }}
+    targetRevision: {{ .Values.global.gitRevision }}
+    path: components/platform/quay/quay-etx-lab
+    helm:
+      parameters:
+        - name: namespace
+          value: {{ .Values.namespaces.quay }}
+        - name: domain
+          value: {{ .Values.global.clusterDomain }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ .Values.namespaces.quay }}
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+{{- end }}

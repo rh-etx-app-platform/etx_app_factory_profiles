@@ -1,0 +1,26 @@
+# Helm
+*.tgz
+charts/
+.helm/
+
+# Secrets (never commit secrets!)
+**/secrets/
+**/*secret*.yaml
+**/*password*.yaml
+!**/*secret*.example.yaml
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
+*.log

@@ -1,0 +1,39 @@
+# APF Profile Default Values
+# Application Platform Foundation
+
+global:
+  clusterDomain: apps.example.com
+  clusterGuid: cluster-guid
+  openshiftVersion: "4.14"
+  gitRevision: main
+  gitRepoUrl: https://github.com/rh-etx-app-platform/etx_app_factory_profiles.git
+  allowBrownfield: true
+
+# Component toggles (controlled by Factory Manager)
+components:
+  gitopsOperator: true
+  gitopsInstance: true
+  keycloakOperator: true
+  keycloakInstance: true
+  gitlabInstance: true
+  quayOperator: true
+  quayInstance: true
+  vaultOperator: true
+  vaultInstance: true
+
+# Namespace configuration
+namespaces:
+  gitops: openshift-gitops
+  keycloak: etx-keycloak
+  gitlab: etx-gitlab
+  quay: etx-quay
+  vault: etx-vault
+
+# OIDC configuration
+oidc:
+  enabled: true
+  issuer: https://keycloak-etx-keycloak.{{ .Values.global.clusterDomain }}/realms/etx-platform
+  clientSecrets:
+    argocd: ""
+    gitlab: ""
+    quay: ""
