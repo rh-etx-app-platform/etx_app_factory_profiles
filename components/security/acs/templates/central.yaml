@@ -1,0 +1,46 @@
+{{- if .Values.central.enabled }}
+apiVersion: platform.stackrox.io/v1alpha1
+kind: Central
+metadata:
+  name: stackrox-central-services
+  namespace: {{ .Values.namespace }}
+spec:
+  central:
+    exposure:
+      loadBalancer:
+        enabled: false
+        port: 443
+      nodePort:
+        enabled: false
+      route:
+        enabled: true
+
+    persistence:
+      persistentVolumeClaim:
+        claimName: {{ .Values.central.db.persistence.persistentVolumeClaim.claimName }}
+        size: {{ .Values.central.db.persistence.persistentVolumeClaim.size }}
+
+    resources:
+      requests:
+        memory: {{ .Values.central.resources.requests.memory }}
+        cpu: {{ .Values.central.resources.requests.cpu }}
+      limits:
+        memory: {{ .Values.central.resources.limits.memory }}
+        cpu: {{ .Values.central.resources.limits.cpu }}
+
+  scanner:
+    analyzer:
+      scaling:
+        autoScaling: {{ .Values.central.scanner.analyzer.scaling.autoScaling }}
+        maxReplicas: {{ .Values.central.scanner.analyzer.scaling.maxReplicas }}
+        minReplicas: {{ .Values.central.scanner.analyzer.scaling.minReplicas }}
+        replicas: {{ .Values.central.scanner.analyzer.scaling.replicas }}
+
+      resources:
+        requests:
+          memory: {{ .Values.central.scanner.analyzer.resources.requests.memory }}
+          cpu: {{ .Values.central.scanner.analyzer.resources.requests.cpu }}
+        limits:
+          memory: {{ .Values.central.scanner.analyzer.resources.limits.memory }}
+          cpu: {{ .Values.central.scanner.analyzer.resources.limits.cpu }}
+{{- end }}

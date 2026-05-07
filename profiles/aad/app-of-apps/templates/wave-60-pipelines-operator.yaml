@@ -1,0 +1,39 @@
+{{- if .Values.components.pipelinesOperator }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pipelines-operator
+  namespace: {{ .Values.namespaces.gitops }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "60"
+  labels:
+    app.kubernetes.io/name: pipelines-operator
+    app.kubernetes.io/component: cicd
+    app.kubernetes.io/part-of: aad-profile
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.global.gitRepoUrl }}
+    targetRevision: {{ .Values.global.gitRevision }}
+    path: components/cicd/pipelines
+    helm:
+      parameters:
+        - name: namespace
+          value: {{ .Values.namespaces.pipelines }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ .Values.namespaces.pipelines }}
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+{{- end }}

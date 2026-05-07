@@ -1,0 +1,43 @@
+{{- if .Values.components.devspacesOperator }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: devspaces-operator
+  namespace: {{ .Values.namespaces.gitops }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "61"
+  labels:
+    app.kubernetes.io/name: devspaces-operator
+    app.kubernetes.io/component: developer-experience
+    app.kubernetes.io/part-of: aad-profile
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.global.gitRepoUrl }}
+    targetRevision: {{ .Values.global.gitRevision }}
+    path: components/devex/devspaces
+    helm:
+      parameters:
+        - name: namespace
+          value: {{ .Values.namespaces.devspaces }}
+        - name: cheCluster.oidc.issuer
+          value: {{ .Values.oidc.issuer }}
+        - name: cheCluster.oidc.clientSecret
+          value: {{ .Values.oidc.clientSecrets.devspaces | quote }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ .Values.namespaces.devspaces }}
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+{{- end }}

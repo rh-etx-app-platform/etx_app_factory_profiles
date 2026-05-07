@@ -1,0 +1,39 @@
+{{- if .Values.components.keycloakOperator }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: keycloak-operator
+  namespace: {{ .Values.namespaces.gitops }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "15"
+  labels:
+    app.kubernetes.io/name: keycloak-operator
+    app.kubernetes.io/component: security
+    app.kubernetes.io/part-of: apf-profile
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.global.gitRepoUrl }}
+    targetRevision: {{ .Values.global.gitRevision }}
+    path: components/base/operators/keycloak-operator
+    helm:
+      parameters:
+        - name: namespace
+          value: {{ .Values.namespaces.keycloak }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ .Values.namespaces.keycloak }}
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+{{- end }}

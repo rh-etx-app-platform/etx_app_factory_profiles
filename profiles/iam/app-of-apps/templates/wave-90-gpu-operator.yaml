@@ -1,0 +1,39 @@
+{{- if .Values.components.gpuOperator }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gpu-operator
+  namespace: {{ .Values.namespaces.gitops }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "90"
+  labels:
+    app.kubernetes.io/name: gpu-operator
+    app.kubernetes.io/component: ai-ml
+    app.kubernetes.io/part-of: iam-profile
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.global.gitRepoUrl }}
+    targetRevision: {{ .Values.global.gitRevision }}
+    path: components/ai-ml/gpu-operator
+    helm:
+      parameters:
+        - name: namespace
+          value: {{ .Values.namespaces.gpu }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ .Values.namespaces.gpu }}
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+{{- end }}

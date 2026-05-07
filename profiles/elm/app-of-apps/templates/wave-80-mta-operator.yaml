@@ -1,0 +1,39 @@
+{{- if .Values.components.mtaOperator }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: mta-operator
+  namespace: {{ .Values.namespaces.gitops }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "80"
+  labels:
+    app.kubernetes.io/name: mta-operator
+    app.kubernetes.io/component: modernization
+    app.kubernetes.io/part-of: elm-profile
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.global.gitRepoUrl }}
+    targetRevision: {{ .Values.global.gitRevision }}
+    path: components/modernization/mta
+    helm:
+      parameters:
+        - name: namespace
+          value: {{ .Values.namespaces.mta }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ .Values.namespaces.mta }}
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+{{- end }}

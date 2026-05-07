@@ -1,0 +1,42 @@
+# Red Hat Data Grid Configuration
+# Distributed in-memory data store
+
+namespace: openshift-operators
+
+subscription:
+  channel: 8.5.x
+  name: datagrid
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+  installPlanApproval: Automatic
+
+# Infinispan CR settings (example instance)
+infinispan:
+  enabled: false  # Set to true to deploy default cluster
+  name: datagrid-cluster
+  namespace: datagrid
+
+  replicas: 3
+
+  # Security
+  security:
+    endpointSecretName: datagrid-credentials
+    endpointEncryption:
+      type: Service
+      certServiceName: service.beta.openshift.io
+
+  # Expose via Route
+  expose:
+    type: Route
+
+  # Resource limits
+  container:
+    cpu: 1000m
+    memory: 2Gi
+    extraJvmOpts: "-XX:NativeMemoryTracking=summary"
+
+  # Storage
+  service:
+    type: DataGrid
+    container:
+      storage: 2Gi

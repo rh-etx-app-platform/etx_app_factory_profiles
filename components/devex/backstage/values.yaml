@@ -1,0 +1,55 @@
+# Red Hat Developer Hub Configuration
+# Internal Developer Portal (Backstage)
+
+namespace: rhdh
+
+subscription:
+  channel: fast
+  name: rhdh
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+  installPlanApproval: Automatic
+
+# Backstage CR settings
+backstage:
+  enabled: true
+
+  # OIDC authentication
+  oidc:
+    enabled: true
+    issuer: ""  # Injected by Factory Manager
+    clientId: developer-hub
+    clientSecret: ""  # Injected by Factory Manager
+
+  # GitLab integration
+  gitlab:
+    enabled: true
+    host: ""  # Injected by Factory Manager
+    token: ""  # Injected by Factory Manager
+
+  # Catalog configuration
+  catalog:
+    locations:
+      - type: url
+        target: https://github.com/rh-etx-app-platform/software-templates/blob/main/catalog-info.yaml
+
+  # Database (PostgreSQL)
+  database:
+    enableLocalDb: true
+
+  # Resource limits
+  resources:
+    requests:
+      memory: 512Mi
+      cpu: 250m
+    limits:
+      memory: 2Gi
+      cpu: 1000m
+
+  # Route configuration
+  route:
+    enabled: true
+    host: ""  # Auto-generated from cluster domain
+    tls:
+      enabled: true
+      termination: edge

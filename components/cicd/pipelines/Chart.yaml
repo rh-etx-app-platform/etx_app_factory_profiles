@@ -1,0 +1,6 @@
+apiVersion: v2
+name: openshift-pipelines-operator
+description: Red Hat OpenShift Pipelines (Tekton) Operator
+version: 1.0.0
+appVersion: "1.15"
+type: application

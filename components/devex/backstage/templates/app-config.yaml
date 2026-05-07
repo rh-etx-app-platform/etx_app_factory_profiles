@@ -1,0 +1,49 @@
+{{- if .Values.backstage.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config-rhdh
+  namespace: {{ .Values.namespace }}
+data:
+  app-config-rhdh.yaml: |
+    app:
+      title: Red Hat Developer Hub
+      baseUrl: https://{{ .Values.backstage.route.host | default "developer-hub" }}
+
+    backend:
+      baseUrl: https://{{ .Values.backstage.route.host | default "developer-hub" }}
+      cors:
+        origin: https://{{ .Values.backstage.route.host | default "developer-hub" }}
+
+    {{- if .Values.backstage.oidc.enabled }}
+    auth:
+      environment: production
+      providers:
+        oidc:
+          production:
+            metadataUrl: {{ .Values.backstage.oidc.issuer }}/.well-known/openid-configuration
+            clientId: {{ .Values.backstage.oidc.clientId }}
+            clientSecret: {{ .Values.backstage.oidc.clientSecret }}
+            prompt: auto
+            scope: 'openid profile email'
+    {{- end }}
+
+    catalog:
+      rules:
+        - allow: [Component, System, API, Resource, Location]
+
+      {{- if .Values.backstage.catalog.locations }}
+      locations:
+        {{- range .Values.backstage.catalog.locations }}
+        - type: {{ .type }}
+          target: {{ .target }}
+        {{- end }}
+      {{- end }}
+
+    {{- if .Values.backstage.gitlab.enabled }}
+    integrations:
+      gitlab:
+        - host: {{ .Values.backstage.gitlab.host }}
+          token: ${GITLAB_TOKEN}
+    {{- end }}
+{{- end }}

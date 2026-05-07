@@ -1,0 +1,41 @@
+{{- if .Values.components.acsOperator }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: acs-operator
+  namespace: {{ .Values.namespaces.gitops }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "70"
+  labels:
+    app.kubernetes.io/name: acs-operator
+    app.kubernetes.io/component: security
+    app.kubernetes.io/part-of: aad-profile
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.global.gitRepoUrl }}
+    targetRevision: {{ .Values.global.gitRevision }}
+    path: components/security/acs
+    helm:
+      parameters:
+        - name: namespace
+          value: {{ .Values.namespaces.acs }}
+        - name: securedCluster.clusterName
+          value: {{ .Values.global.clusterGuid }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ .Values.namespaces.acs }}
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+{{- end }}

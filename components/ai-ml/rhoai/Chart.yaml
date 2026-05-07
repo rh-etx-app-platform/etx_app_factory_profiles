@@ -1,0 +1,6 @@
+apiVersion: v2
+name: rhoai-operator
+description: Red Hat OpenShift AI
+version: 1.0.0
+appVersion: "2.12"
+type: application

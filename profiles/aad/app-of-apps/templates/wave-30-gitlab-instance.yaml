@@ -1,0 +1,45 @@
+{{- if .Values.components.gitlabInstance }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gitlab-instance
+  namespace: {{ .Values.namespaces.gitops }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "30"
+  labels:
+    app.kubernetes.io/name: gitlab-instance
+    app.kubernetes.io/component: source-control
+    app.kubernetes.io/part-of: apf-profile
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.global.gitRepoUrl }}
+    targetRevision: {{ .Values.global.gitRevision }}
+    path: components/platform/gitlab/gitlab-etx-lab
+    helm:
+      parameters:
+        - name: namespace
+          value: {{ .Values.namespaces.gitlab }}
+        - name: domain
+          value: {{ .Values.global.clusterDomain }}
+        - name: oidc.issuer
+          value: {{ .Values.oidc.issuer }}
+        - name: oidc.clientSecret
+          value: {{ .Values.oidc.clientSecrets.gitlab | quote }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ .Values.namespaces.gitlab }}
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+{{- end }}

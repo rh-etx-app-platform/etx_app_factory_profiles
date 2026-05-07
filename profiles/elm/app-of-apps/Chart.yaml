@@ -1,0 +1,6 @@
+apiVersion: v2
+name: elm-app-of-apps
+description: Enterprise Legacy Modernization - Apps of Apps pattern
+version: 1.0.0
+appVersion: "1.0"
+type: application

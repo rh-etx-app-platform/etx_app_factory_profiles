@@ -1,0 +1,73 @@
+# NVIDIA GPU Operator Configuration
+# GPU acceleration for AI/ML workloads
+
+namespace: nvidia-gpu-operator
+
+subscription:
+  channel: stable
+  name: gpu-operator-certified
+  source: certified-operators
+  sourceNamespace: openshift-marketplace
+  installPlanApproval: Automatic
+
+# ClusterPolicy CR settings
+clusterPolicy:
+  enabled: true
+
+  # Operator configuration
+  operator:
+    defaultRuntime: crio
+    use_ocp_driver_toolkit: true
+
+  # Driver configuration
+  driver:
+    enabled: true
+    repository: nvcr.io/nvidia
+    image: driver
+    version: "550.54.15"
+    imagePullPolicy: IfNotPresent
+    rdma:
+      enabled: false
+
+  # NVIDIA Container Toolkit
+  toolkit:
+    enabled: true
+    repository: nvcr.io/nvidia/k8s
+    image: container-toolkit
+    version: v1.15.0-ubi8
+
+  # Device Plugin
+  devicePlugin:
+    enabled: true
+    repository: nvcr.io/nvidia
+    image: k8s-device-plugin
+    version: v0.15.0-ubi8
+
+  # DCGM Exporter (metrics)
+  dcgmExporter:
+    enabled: true
+    repository: nvcr.io/nvidia/k8s
+    image: dcgm-exporter
+    version: 3.3.5-3.4.1-ubuntu22.04
+
+  # GPU Feature Discovery
+  gfd:
+    enabled: true
+    repository: nvcr.io/nvidia
+    image: gpu-feature-discovery
+    version: v0.8.2-ubi8
+
+  # MIG Manager
+  migManager:
+    enabled: false
+
+  # Node Feature Discovery
+  nodeStatusExporter:
+    enabled: true
+
+  # Validator
+  validator:
+    plugin:
+      env:
+        - name: WITH_WORKLOAD
+          value: "true"

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: aad-app-of-apps
+description: Application & Automation Development - Apps of Apps pattern
+version: 1.0.0
+appVersion: "1.0"
+type: application

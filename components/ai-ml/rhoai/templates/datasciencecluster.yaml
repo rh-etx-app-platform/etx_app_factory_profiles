@@ -1,0 +1,44 @@
+{{- if .Values.dataScienceCluster.enabled }}
+apiVersion: datasciencecluster.opendatahub.io/v1
+kind: DataScienceCluster
+metadata:
+  name: default-dsc
+  namespace: {{ .Values.namespace }}
+spec:
+  components:
+    dashboard:
+      managementState: {{ .Values.dataScienceCluster.dashboard.managementState }}
+
+    workbenches:
+      managementState: {{ .Values.dataScienceCluster.workbenches.managementState }}
+
+    datasciencepipelines:
+      managementState: {{ .Values.dataScienceCluster.dataSciencePipelines.managementState }}
+
+    kserve:
+      managementState: {{ .Values.dataScienceCluster.kserve.managementState }}
+      serving:
+        name: {{ .Values.dataScienceCluster.kserve.serving.name }}
+        managementState: {{ .Values.dataScienceCluster.kserve.serving.managementState }}
+        ingressGateway:
+          {{- if .Values.dataScienceCluster.kserve.serving.ingressGateway.certificateSecretName }}
+          certificate:
+            type: SelfSigned
+            secretName: {{ .Values.dataScienceCluster.kserve.serving.ingressGateway.certificateSecretName }}
+          {{- end }}
+
+    modelmeshserving:
+      managementState: {{ .Values.dataScienceCluster.modelmeshserving.managementState }}
+
+    codeflare:
+      managementState: {{ .Values.dataScienceCluster.codeflare.managementState }}
+
+    ray:
+      managementState: {{ .Values.dataScienceCluster.ray.managementState }}
+
+    trustyai:
+      managementState: {{ .Values.dataScienceCluster.trustyai.managementState }}
+
+    modelregistry:
+      managementState: {{ .Values.dataScienceCluster.modelregistry.managementState }}
+{{- end }}

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: nvidia-gpu-operator
+description: NVIDIA GPU Operator for OpenShift
+version: 1.0.0
+appVersion: "24.3.0"
+type: application

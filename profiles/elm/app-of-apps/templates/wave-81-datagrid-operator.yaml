@@ -1,0 +1,41 @@
+{{- if .Values.components.datagridOperator }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: datagrid-operator
+  namespace: {{ .Values.namespaces.gitops }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "81"
+  labels:
+    app.kubernetes.io/name: datagrid-operator
+    app.kubernetes.io/component: modernization
+    app.kubernetes.io/part-of: elm-profile
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.global.gitRepoUrl }}
+    targetRevision: {{ .Values.global.gitRevision }}
+    path: components/modernization/datagrid
+    helm:
+      parameters:
+        - name: namespace
+          value: {{ .Values.namespaces.datagrid }}
+        - name: infinispan.enabled
+          value: {{ .Values.components.datagridInstance | quote }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ .Values.namespaces.datagrid }}
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+{{- end }}

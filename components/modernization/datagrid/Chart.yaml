@@ -1,0 +1,6 @@
+apiVersion: v2
+name: datagrid-operator
+description: Red Hat Data Grid (Infinispan)
+version: 1.0.0
+appVersion: "8.5"
+type: application

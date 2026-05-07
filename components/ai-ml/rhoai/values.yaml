@@ -1,0 +1,56 @@
+# Red Hat OpenShift AI Configuration
+# AI/ML platform for model development and serving
+
+namespace: redhat-ods-operator
+
+subscription:
+  channel: stable
+  name: rhods-operator
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+  installPlanApproval: Automatic
+
+# DataScienceCluster CR settings
+dataScienceCluster:
+  enabled: true
+
+  # Dashboard
+  dashboard:
+    managementState: Managed
+
+  # Workbenches
+  workbenches:
+    managementState: Managed
+
+  # Data Science Pipelines
+  dataSciencePipelines:
+    managementState: Managed
+
+  # Model Serving
+  kserve:
+    managementState: Managed
+    serving:
+      name: knative-serving
+      managementState: Managed
+      ingressGateway:
+        certificateSecretName: ""
+
+  # Model Mesh
+  modelmeshserving:
+    managementState: Managed
+
+  # Code Server (VS Code)
+  codeflare:
+    managementState: Managed
+
+  # Distributed Workloads
+  ray:
+    managementState: Managed
+
+  # TrustyAI
+  trustyai:
+    managementState: Managed
+
+  # Model Registry
+  modelregistry:
+    managementState: Managed

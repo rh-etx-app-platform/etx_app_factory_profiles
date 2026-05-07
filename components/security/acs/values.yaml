@@ -1,0 +1,82 @@
+# Red Hat Advanced Cluster Security Configuration
+# Container security and compliance
+
+namespace: stackrox
+
+subscription:
+  channel: stable
+  name: rhacs-operator
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+  installPlanApproval: Automatic
+
+# Central CR settings (Control plane)
+central:
+  enabled: true
+
+  # Persistence
+  db:
+    persistence:
+      persistentVolumeClaim:
+        claimName: central-db
+        size: 100Gi
+
+  # Resource limits
+  resources:
+    requests:
+      memory: 4Gi
+      cpu: 1500m
+    limits:
+      memory: 8Gi
+      cpu: 4000m
+
+  # Scanner settings
+  scanner:
+    analyzer:
+      scaling:
+        autoScaling: Enabled
+        maxReplicas: 5
+        minReplicas: 2
+        replicas: 3
+      resources:
+        requests:
+          memory: 1500Mi
+          cpu: 1000m
+        limits:
+          memory: 4Gi
+          cpu: 2000m
+
+# SecuredCluster CR settings (per-cluster agent)
+securedCluster:
+  enabled: true
+  clusterName: ""  # Injected by Factory Manager
+
+  # Admission controller
+  admissionControl:
+    listenOnCreates: true
+    listenOnUpdates: true
+    listenOnEvents: true
+    bypass: BreakGlassAnnotation
+    contactImageScanners: ScanIfMissing
+    timeoutSeconds: 20
+
+  # Sensor settings
+  sensor:
+    resources:
+      requests:
+        memory: 500Mi
+        cpu: 500m
+      limits:
+        memory: 4Gi
+        cpu: 2000m
+
+  # Collector (runtime monitoring)
+  collector:
+    collection: EBPF
+    resources:
+      requests:
+        memory: 320Mi
+        cpu: 50m
+      limits:
+        memory: 1Gi
+        cpu: 750m

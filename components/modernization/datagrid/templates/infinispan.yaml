@@ -1,0 +1,33 @@
+{{- if .Values.infinispan.enabled }}
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .Values.infinispan.namespace }}
+---
+apiVersion: infinispan.org/v1
+kind: Infinispan
+metadata:
+  name: {{ .Values.infinispan.name }}
+  namespace: {{ .Values.infinispan.namespace }}
+spec:
+  replicas: {{ .Values.infinispan.replicas }}
+
+  security:
+    endpointSecretName: {{ .Values.infinispan.security.endpointSecretName }}
+    endpointEncryption:
+      type: {{ .Values.infinispan.security.endpointEncryption.type }}
+      certServiceName: {{ .Values.infinispan.security.endpointEncryption.certServiceName }}
+
+  expose:
+    type: {{ .Values.infinispan.expose.type }}
+
+  container:
+    cpu: {{ .Values.infinispan.container.cpu }}
+    memory: {{ .Values.infinispan.container.memory }}
+    extraJvmOpts: {{ .Values.infinispan.container.extraJvmOpts | quote }}
+
+  service:
+    type: {{ .Values.infinispan.service.type }}
+    container:
+      storage: {{ .Values.infinispan.service.container.storage }}
+{{- end }}

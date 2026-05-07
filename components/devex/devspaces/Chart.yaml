@@ -1,0 +1,6 @@
+apiVersion: v2
+name: openshift-devspaces
+description: Red Hat OpenShift Dev Spaces (Eclipse Che)
+version: 1.0.0
+appVersion: "3.15"
+type: application

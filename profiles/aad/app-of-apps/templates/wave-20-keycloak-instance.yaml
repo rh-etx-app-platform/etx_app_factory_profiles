@@ -1,0 +1,41 @@
+{{- if .Values.components.keycloakInstance }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: keycloak-instance
+  namespace: {{ .Values.namespaces.gitops }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "20"
+  labels:
+    app.kubernetes.io/name: keycloak-instance
+    app.kubernetes.io/component: security
+    app.kubernetes.io/part-of: apf-profile
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.global.gitRepoUrl }}
+    targetRevision: {{ .Values.global.gitRevision }}
+    path: components/platform/keycloak/keycloak-etx-lab
+    helm:
+      parameters:
+        - name: namespace
+          value: {{ .Values.namespaces.keycloak }}
+        - name: domain
+          value: {{ .Values.global.clusterDomain }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ .Values.namespaces.keycloak }}
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+{{- end }}

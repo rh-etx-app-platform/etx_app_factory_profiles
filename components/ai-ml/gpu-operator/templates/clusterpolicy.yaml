@@ -1,0 +1,57 @@
+{{- if .Values.clusterPolicy.enabled }}
+apiVersion: nvidia.com/v1
+kind: ClusterPolicy
+metadata:
+  name: gpu-cluster-policy
+spec:
+  operator:
+    defaultRuntime: {{ .Values.clusterPolicy.operator.defaultRuntime }}
+    use_ocp_driver_toolkit: {{ .Values.clusterPolicy.operator.use_ocp_driver_toolkit }}
+
+  driver:
+    enabled: {{ .Values.clusterPolicy.driver.enabled }}
+    repository: {{ .Values.clusterPolicy.driver.repository }}
+    image: {{ .Values.clusterPolicy.driver.image }}
+    version: {{ .Values.clusterPolicy.driver.version | quote }}
+    imagePullPolicy: {{ .Values.clusterPolicy.driver.imagePullPolicy }}
+    rdma:
+      enabled: {{ .Values.clusterPolicy.driver.rdma.enabled }}
+
+  toolkit:
+    enabled: {{ .Values.clusterPolicy.toolkit.enabled }}
+    repository: {{ .Values.clusterPolicy.toolkit.repository }}
+    image: {{ .Values.clusterPolicy.toolkit.image }}
+    version: {{ .Values.clusterPolicy.toolkit.version }}
+
+  devicePlugin:
+    enabled: {{ .Values.clusterPolicy.devicePlugin.enabled }}
+    repository: {{ .Values.clusterPolicy.devicePlugin.repository }}
+    image: {{ .Values.clusterPolicy.devicePlugin.image }}
+    version: {{ .Values.clusterPolicy.devicePlugin.version }}
+
+  dcgmExporter:
+    enabled: {{ .Values.clusterPolicy.dcgmExporter.enabled }}
+    repository: {{ .Values.clusterPolicy.dcgmExporter.repository }}
+    image: {{ .Values.clusterPolicy.dcgmExporter.image }}
+    version: {{ .Values.clusterPolicy.dcgmExporter.version }}
+
+  gfd:
+    enabled: {{ .Values.clusterPolicy.gfd.enabled }}
+    repository: {{ .Values.clusterPolicy.gfd.repository }}
+    image: {{ .Values.clusterPolicy.gfd.image }}
+    version: {{ .Values.clusterPolicy.gfd.version }}
+
+  migManager:
+    enabled: {{ .Values.clusterPolicy.migManager.enabled }}
+
+  nodeStatusExporter:
+    enabled: {{ .Values.clusterPolicy.nodeStatusExporter.enabled }}
+
+  validator:
+    plugin:
+      env:
+        {{- range .Values.clusterPolicy.validator.plugin.env }}
+        - name: {{ .name }}
+          value: {{ .value | quote }}
+        {{- end }}
+{{- end }}

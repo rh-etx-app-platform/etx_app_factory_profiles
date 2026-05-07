@@ -1,0 +1,45 @@
+{{- if .Values.components.backstageOperator }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: backstage-operator
+  namespace: {{ .Values.namespaces.gitops }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "65"
+  labels:
+    app.kubernetes.io/name: backstage-operator
+    app.kubernetes.io/component: developer-portal
+    app.kubernetes.io/part-of: aad-profile
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.global.gitRepoUrl }}
+    targetRevision: {{ .Values.global.gitRevision }}
+    path: components/devex/backstage
+    helm:
+      parameters:
+        - name: namespace
+          value: {{ .Values.namespaces.backstage }}
+        - name: backstage.oidc.issuer
+          value: {{ .Values.oidc.issuer }}
+        - name: backstage.oidc.clientSecret
+          value: {{ .Values.oidc.clientSecrets.developerHub | quote }}
+        - name: backstage.route.host
+          value: developer-hub-{{ .Values.namespaces.backstage }}.{{ .Values.global.clusterDomain }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ .Values.namespaces.backstage }}
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+{{- end }}

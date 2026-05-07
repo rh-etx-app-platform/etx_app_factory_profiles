@@ -1,0 +1,49 @@
+# ELM Profile Default Values
+# Enterprise Legacy Modernization
+# Extends APF with Migration and Modernization tools
+
+global:
+  clusterDomain: apps.example.com
+  clusterGuid: cluster-guid
+  openshiftVersion: "4.14"
+  gitRevision: main
+  gitRepoUrl: https://github.com/rh-etx-app-platform/etx_app_factory_profiles.git
+  allowBrownfield: true
+
+# Component toggles (controlled by Factory Manager)
+components:
+  # APF components (inherited)
+  gitopsOperator: true
+  gitopsInstance: true
+  keycloakOperator: true
+  keycloakInstance: true
+  gitlabInstance: true
+  quayOperator: true
+  quayInstance: true
+  vaultOperator: true
+  vaultInstance: true
+
+  # ELM extensions
+  mtaOperator: true
+  mtaInstance: true
+  datagridOperator: true
+  datagridInstance: false  # Optional instance
+
+# Namespace configuration
+namespaces:
+  gitops: openshift-gitops
+  keycloak: etx-keycloak
+  gitlab: etx-gitlab
+  quay: etx-quay
+  vault: etx-vault
+  mta: openshift-mta
+  datagrid: openshift-operators
+
+# OIDC configuration
+oidc:
+  enabled: true
+  issuer: https://keycloak-etx-keycloak.{{ .Values.global.clusterDomain }}/realms/etx-platform
+  clientSecrets:
+    argocd: ""
+    gitlab: ""
+    quay: ""

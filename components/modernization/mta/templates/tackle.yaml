@@ -1,0 +1,22 @@
+{{- if .Values.tackle.enabled }}
+apiVersion: tackle.konveyor.io/v1alpha1
+kind: Tackle
+metadata:
+  name: tackle
+  namespace: {{ .Values.namespace }}
+spec:
+  hub:
+    database:
+      volume:
+        capacity: {{ .Values.tackle.hub.database.pvcSize }}
+
+    bucket:
+      volume:
+        capacity: {{ .Values.tackle.hub.bucketStorage.pvcSize }}
+
+  {{- if .Values.tackle.oidc.enabled }}
+  feature_auth_required: "true"
+  {{- end }}
+
+  feature_isolate_namespace: "true"
+{{- end }}

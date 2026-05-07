@@ -1,0 +1,26 @@
+{{- if .Values.tektonConfig.enabled }}
+apiVersion: operator.tekton.dev/v1alpha1
+kind: TektonConfig
+metadata:
+  name: config
+spec:
+  profile: {{ .Values.tektonConfig.profile }}
+  targetNamespace: {{ .Values.tektonConfig.targetNamespace }}
+
+  pipeline:
+    enable-tekton-oci-bundles: {{ .Values.tektonConfig.pipeline.enableTektonOCIBundles | quote }}
+    enable-custom-tasks: {{ .Values.tektonConfig.pipeline.enableCustomTasks | quote }}
+    enable-api-fields: {{ .Values.tektonConfig.pipeline.enableAPIFields }}
+    default-timeout-minutes: {{ .Values.tektonConfig.pipeline.defaultTimeoutMinutes | quote }}
+    default-service-account: {{ .Values.tektonConfig.pipeline.defaultServiceAccount }}
+    default-managed-by-label-value: {{ .Values.tektonConfig.pipeline.defaultManagedByLabelValue }}
+
+  trigger:
+    enable-api-fields: {{ .Values.tektonConfig.triggers.enableAPIFields }}
+    default-service-account: {{ .Values.tektonConfig.triggers.defaultServiceAccount }}
+
+  pruner:
+    disabled: {{ .Values.tektonConfig.pruner.disabled | quote }}
+    schedule: {{ .Values.tektonConfig.pruner.schedule | quote }}
+    keep: {{ .Values.tektonConfig.pruner.keep }}
+{{- end }}

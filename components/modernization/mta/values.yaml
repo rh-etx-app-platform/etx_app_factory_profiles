@@ -1,0 +1,42 @@
+# Migration Toolkit for Applications Configuration
+# Application modernization and migration analysis
+
+namespace: openshift-mta
+
+subscription:
+  channel: stable-v7.0
+  name: mta-operator
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+  installPlanApproval: Automatic
+
+# Tackle CR settings
+tackle:
+  enabled: true
+
+  # Hub (control plane)
+  hub:
+    database:
+      pvcSize: 10Gi
+
+    bucketStorage:
+      pvcSize: 100Gi
+
+  # Resource limits
+  resources:
+    requests:
+      memory: 2Gi
+      cpu: 1000m
+    limits:
+      memory: 4Gi
+      cpu: 2000m
+
+  # OIDC integration
+  oidc:
+    enabled: false  # Optional integration with Keycloak
+
+  # Feature flags
+  features:
+    enableMavenAnalysis: true
+    enableDependencyAnalysis: true
+    enableSourceCodeAnalysis: true

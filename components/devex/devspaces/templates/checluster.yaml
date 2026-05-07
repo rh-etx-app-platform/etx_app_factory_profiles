@@ -1,0 +1,69 @@
+{{- if .Values.cheCluster.enabled }}
+apiVersion: org.eclipse.che/v2
+kind: CheCluster
+metadata:
+  name: devspaces
+  namespace: {{ .Values.namespace }}
+spec:
+  components:
+    cheServer:
+      extraProperties:
+        CHE_WORKSPACE_SIDECAR_IMAGE__PULL__POLICY: IfNotPresent
+      logLevel: INFO
+      resources:
+        requests:
+          memory: {{ .Values.cheCluster.server.resources.requests.memory }}
+          cpu: {{ .Values.cheCluster.server.resources.requests.cpu }}
+        limits:
+          memory: {{ .Values.cheCluster.server.resources.limits.memory }}
+          cpu: {{ .Values.cheCluster.server.resources.limits.cpu }}
+
+    dashboard:
+      {{- if .Values.cheCluster.dashboard.warning }}
+      headerMessage:
+        text: {{ .Values.cheCluster.dashboard.warning | quote }}
+        show: true
+      {{- end }}
+
+    devfileRegistry: {}
+    pluginRegistry: {}
+
+  containerRegistry:
+    {{- if .Values.cheCluster.containerRegistry.organization }}
+    organization: {{ .Values.cheCluster.containerRegistry.organization }}
+    {{- end }}
+    {{- if .Values.cheCluster.containerRegistry.hostname }}
+    hostname: {{ .Values.cheCluster.containerRegistry.hostname }}
+    {{- end }}
+
+  devEnvironments:
+    storage:
+      pvcStrategy: {{ .Values.cheCluster.storage.pvcStrategy }}
+      {{- if eq .Values.cheCluster.storage.pvcStrategy "per-workspace" }}
+      perWorkspaceStrategyPvcConfig:
+        claimSize: {{ .Values.cheCluster.storage.pvcClaimSize }}
+      {{- end }}
+
+    defaultNamespace:
+      autoProvision: true
+      template: <username>-devspaces
+
+    secondsOfInactivityBeforeIdling: 1800
+    secondsOfRunBeforeIdling: -1
+
+  gitServices:
+    {{- if .Values.cheCluster.git.selfSignedCert }}
+    github:
+      - secretName: github-tls-cert
+    gitlab:
+      - secretName: gitlab-tls-cert
+    {{- end }}
+
+  networking:
+    auth:
+      {{- if .Values.cheCluster.oidc.enabled }}
+      identityProviderURL: {{ .Values.cheCluster.oidc.issuer }}
+      oAuthClientName: {{ .Values.cheCluster.oidc.clientId }}
+      oAuthSecret: {{ .Values.cheCluster.oidc.clientSecret }}
+      {{- end }}
+{{- end }}

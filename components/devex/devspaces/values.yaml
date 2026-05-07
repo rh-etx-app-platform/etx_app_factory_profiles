@@ -1,0 +1,51 @@
+# OpenShift Dev Spaces Configuration
+# Cloud development workspaces
+
+namespace: openshift-devspaces
+
+subscription:
+  channel: stable
+  name: devspaces
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+  installPlanApproval: Automatic
+
+# CheCluster CR settings
+cheCluster:
+  enabled: true
+
+  # OIDC integration with Keycloak
+  oidc:
+    enabled: true
+    issuer: ""  # Injected by Factory Manager
+    clientId: devspaces
+    clientSecret: ""  # Injected by Factory Manager
+
+  # Storage configuration
+  storage:
+    pvcStrategy: per-workspace
+    pvcClaimSize: 10Gi
+    preCreateSubPaths: true
+
+  # Container registry
+  containerRegistry:
+    organization: ""
+    hostname: ""
+
+  # Git integration
+  git:
+    selfSignedCert: false
+
+  # Resource limits
+  server:
+    resources:
+      requests:
+        memory: 512Mi
+        cpu: 100m
+      limits:
+        memory: 2Gi
+        cpu: 1000m
+
+  # Dashboard settings
+  dashboard:
+    warning: ""
